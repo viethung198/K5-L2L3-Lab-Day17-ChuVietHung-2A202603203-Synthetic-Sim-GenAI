@@ -1,7 +1,33 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: Stable Diffusion v1.5 (diffusers) chạy trên Google Colab (GPU T4). Dùng Claude và Gemini để hỗ trợ viết/sửa prompt và code. [Box nháp gán bằng YOLOv8x (ultralytics), sau đó tự rà và sửa tay bằng label_ai.html.]
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - Đợt 1 (25 ảnh, 5 nhóm x 5 ảnh, kích thước 768x432):
+    - G1: "dashcam photo, Vietnamese residential street, child stepping out from behind a parked bus"
+    - G2: "dashcam photo, Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections"
+    - G3: "dashcam photo, narrow Vietnamese alley, parked cars, people walking, daytime"
+    - G4: "dashcam photo, Vietnamese road in dense fog, bus and cars ahead, person on roadside"
+    - G5: "dashcam photo, crowded Vietnamese city street at rush hour, buses, cars, pedestrians"
+  - Đợt 2 (bổ sung 12 ảnh cho G1 và G2 vì đợt 1 thiếu xe buýt và nhiều ảnh đêm mưa bị nhòe), có thêm negative prompt "blurry, motion blur, long exposure, distorted people, deformed vehicles, watermark, text, cartoon":
+    - G1: "dashcam photo, Vietnamese residential street, a large city bus parked at the curb, a small child stepping out from behind the bus, daytime, sharp focus"
+    - G2: "dashcam photo, Hanoi street at night, rain, a pedestrian in a raincoat crossing the road in front of a car, streetlights, sharp focus"
+- Số ảnh sinh ra: 37 (21 ở đợt 1 + 12 ở đợt 2)       Số ảnh giữ lại: 33
+  - Phân bố sau khi lọc: G1 9, G2 6, G3 5, G4 4, G5 5 (mỗi nhóm tối thiểu 4 ảnh).
+  - Đã loại 9 ảnh: ảnh đêm mưa nhòe chỉ còn vệt đèn và phản chiếu (g2_02, g2_03, g2_04), ảnh đường ướt không có người (g2_01, g2_06), ảnh sương dày chỉ còn một vật nhỏ không rõ là gì (g4_00), ảnh đường vắng hoặc chỉ có xe buýt cắt ở mép (g1_06, g1_07).
 - Lỗi thường gặp ở ảnh AI:
+  - Không kiểm soát được nội dung prompt: chưa ảnh G1 nào thể hiện đúng cảnh "trẻ em ló ra từ sau xe buýt". Ảnh có trẻ em thì thường đứng giữa đường cạnh một xe van chứ không phải xe buýt (ví dụ g1_02), ảnh có xe buýt thì thường không có trẻ em. Model hay vẽ xe van hoặc minibus thay cho xe buýt. Ở đợt 1, xe buýt hầu như không xuất hiện ở G1, G2, G4.
+  - Ảnh đêm mưa (G2) hay bị nhòe, chỉ còn vệt đèn đỏ và phản chiếu trên mặt đường, khó phân biệt xe và người. Phải thêm negative prompt và "sharp focus" mới cải thiện.
+  - Chữ trên biển hiệu và biển số bị méo thành ký tự vô nghĩa, có ảnh còn xuất hiện chữ nghiêng giống watermark (ví dụ g1_01, g2_07).
+  - Người và xe đôi khi bị biến dạng hoặc dính vào nhau (ví dụ hai xe buýt chồng lên nhau), làm việc xác định ranh giới box khó và dễ mơ hồ.
+  - Góc nhìn ở nhóm G5 cao hơn camera hành trình thật, và có rất nhiều vật nhỏ ở xa nên khó gán.
+  - Xe máy xuất hiện rất nhiều trong bối cảnh Việt Nam nhưng bài lab không gán lớp xe máy, nên phải chú ý chỉ gán người lái (person) và bỏ xe máy, xe đạp.
+  - [Model nhận diện dùng để gán nháp có thể nhầm (nhận biển hiệu hay vật phản chiếu thành xe, bỏ sót người mặc áo mưa), vì vậy phải rà và sửa tay từng ảnh.]
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - Hơn:
+    - Trông thật và đa dạng hơn: dây điện chằng chịt, biển hiệu, ngõ hẹp, xe máy, kiến trúc Việt Nam, ánh sáng đêm mưa phản chiếu.
+    - Rẻ và nhanh: chỉ cần viết prompt, vài giây có một ảnh, không cần dựng cảnh hay chạy mô phỏng.
+  - Kém:
+    - Không có nhãn sẵn: ảnh CARLA có nhãn chính xác từ mô phỏng, còn ảnh AI phải tự gán box, nên có thể sai hoặc thiếu, và không có mask hay thông tin mức độ bị che.
+    - Không kiểm soát được kịch bản: CARLA đặt được chính xác số lượng người và xe, khoảng cách, thời tiết, vị trí xe buýt; còn prompt chỉ cho kết quả gần đúng và không lặp lại ổn định.
+    - Hình học hay sai (người biến dạng, chữ méo, vật chồng nhau), nên dễ lẫn lỗi vào dữ liệu huấn luyện.
+  - Kết luận: dùng CARLA khi cần kịch bản có kiểm soát và nhãn chính xác, dùng ảnh AI để bổ sung độ đa dạng về hình thức, nhưng phải kiểm tra và gán nhãn lại cẩn thận.
